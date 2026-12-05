@@ -22,8 +22,8 @@ local function main()
     check(vim.g.colors_name == 'vimore', '配色没有加载: ' .. tostring(vim.g.colors_name))
     local normal = vim.api.nvim_get_hl(0, { name = 'Normal' })
     check(normal.bg ~= nil or normal.ctermbg ~= nil, 'Normal 应有背景色（hex 或 256 色回退）')
-    local expected_t0 = vim.o.termguicolors and '#121217' or 233
-    check(vim.g.terminal_color_0 == expected_t0, '终端颜色 0 应跟画布背景一致')
+    local expected_t0 = vim.o.termguicolors and '#6c6c7e' or 243
+    check(vim.g.terminal_color_0 == expected_t0, '终端颜色 0 应保持中灰')
     check(vim.o.number, 'number 没有开启')
     check(vim.o.relativenumber, 'relativenumber 没有开启')
     check(vim.o.signcolumn == 'auto:1', 'signcolumn 应该是 auto:1（不再空占两列）')
