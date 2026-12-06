@@ -17,6 +17,23 @@ if vim.fn.has('nvim-0.11') == 0 then
     return
 end
 
+-- 兼容补丁：某些 Treesitter query（尤其 shell 注入/量化 capture）会把
+-- 一组节点当成单个节点传给 get_range，导致 highlighter 报
+-- "attempt to call method 'range'" 并刷屏。这里把这种情况降级处理：
+-- 取第一个节点；完全无效时返回空范围，保留其它高亮。
+-- 设 vim.g.vimore_ts_range_compat = false 可关闭。
+if vim.g.vimore_ts_range_compat ~= false then
+    local ts = vim.treesitter
+    if ts and type(ts.get_range) == 'function' then
+        local orig_get_range = ts.get_range
+        ts.get_range = function(node, source, metadata)
+            if type(node) == 'table' and type(node.range) ~= 'function' then node = node[1] end
+            if type(node) ~= 'userdata' or type(node.range) ~= 'function' then return { 0, 0, 0, 0, 0, 0 } end
+            return orig_get_range(node, source, metadata)
+        end
+    end
+end
+
 -- 文件头自动生成用的作者信息。setup.sh 会写 lua/vimore/user.lua；
 -- 也可以手动改那里，或者设 VIMORE_AUTHOR / VIMORE_EMAIL 环境变量覆盖。
 local ok, user = pcall(require, 'vimore.user')
