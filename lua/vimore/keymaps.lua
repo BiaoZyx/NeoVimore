@@ -37,8 +37,9 @@ map('n', '<F7>', function()
     local wrap = not vim.opt_local.wrap:get()
     vim.opt_local.wrap = wrap
     vim.opt_local.linebreak = wrap
-    -- showbreak 只在折行时才有意义
-    vim.opt_local.showbreak = wrap and '↪' or ''
+    -- 文档语言永远不显示折行提示符，包括 F7 手动开启 wrap
+    local document = require('vimore.autocmds').is_document(vim.bo.filetype)
+    vim.opt_local.showbreak = (wrap and not document) and '↪' or ''
     vim.api.nvim_echo({ { 'wrap = ' .. tostring(wrap), 'ModeMsg' } }, false, {})
 end, { desc = 'Toggle line wrap' })
 map('n', '<F8>', function() require('vimore.runner').check() end, { desc = 'Check code' })

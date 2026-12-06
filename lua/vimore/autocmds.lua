@@ -1,6 +1,8 @@
 -- ============================================================
 -- 自动命令
 -- ============================================================
+local M = {}
+
 local group = vim.api.nvim_create_augroup('VimoreAutocmds', { clear = true })
 
 -- 文件在外部被修改时自动重载
@@ -66,6 +68,10 @@ local text_fts = {
     tex = true,
 }
 
+M.text_fts = text_fts
+
+function M.is_document(ft) return text_fts[ft] == true end
+
 vim.api.nvim_create_augroup('VimoreSoftWrap', { clear = true })
 vim.api.nvim_create_autocmd({ 'FileType', 'BufEnter', 'WinEnter' }, {
     group = 'VimoreSoftWrap',
@@ -89,4 +95,4 @@ vim.api.nvim_create_autocmd({ 'FileType', 'BufEnter', 'WinEnter' }, {
     end,
 })
 
-return {}
+return M
