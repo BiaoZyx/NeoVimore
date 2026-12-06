@@ -50,6 +50,18 @@ local servers = {
         cmd = { 'pyright-langserver', '--stdio' },
         filetypes = { 'python' },
         root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', '.git' },
+        settings = {
+            python = {
+                analysis = {
+                    inlayHints = {
+                        callArgumentNames = true,
+                        variableTypes = true,
+                        functionReturnTypes = true,
+                        genericTypeArguments = true,
+                    },
+                },
+            },
+        },
     },
     ruff = {
         cmd = { 'ruff', 'server' },
@@ -400,6 +412,7 @@ local function on_attach(args)
     local buf = args.buf
     -- Neovim 通过 args.data.client_id 传客户端 ID（旧代码里常见 args.client_id）
     local client_id = (args.data and args.data.client_id) or args.client_id
+    local hl_group = api.nvim_create_augroup('VimoreLspRef', { clear = false })
     local map = function(keys, func, desc)
         vim.keymap.set('n', keys, func, { buffer = buf, silent = true, desc = 'LSP: ' .. desc })
     end
@@ -439,7 +452,6 @@ local function on_attach(args)
     end
 
     -- 光标下的符号高亮，离开就清掉（配色里已有 LspReference*）
-    local hl_group = api.nvim_create_augroup('VimoreLspRef', { clear = false })
     api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
         group = hl_group,
         buffer = buf,
@@ -454,6 +466,17 @@ local function on_attach(args)
     -- LSP 接管补全（completion.lua 里检测到 LSP 会跳过覆盖 omnifunc）
     vim.bo[buf].omnifunc = 'v:lua.vim.lsp.omnifunc'
     if client_id and vim.lsp.completion then
+        -- 默认让补全在输入字母时也触发；只有 . ' " 这种触发符太安静。
+        if vim.g.vimore_completion_all_keys ~= false then
+            local client = vim.lsp.get_client_by_id(client_id)
+            local cp = client and client.server_capabilities.completionProvider
+            if cp then
+                cp.triggerCharacters = vim.list_extend(
+                    vim.deepcopy(cp.triggerCharacters or {}),
+                    vim.split('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', '')
+                )
+            end
+        end
         -- 每个客户端都要单独开启；重复调用对同一个客户端是幂等的
         vim.lsp.completion.enable(true, client_id, buf, { autotrigger = true })
     end
@@ -499,17 +522,19 @@ local function setup()
         float = { border = 'rounded', source = true },
     })
 
-    -- 插入模式隐藏虚拟文本诊断，退出后恢复
-    local virtual_text = vim.diagnostic.config().virtual_text
-    local diag_group = api.nvim_create_augroup('VimoreDiagInsert', { clear = true })
-    api.nvim_create_autocmd('InsertEnter', {
-        group = diag_group,
-        callback = function() vim.diagnostic.config({ virtual_text = false }) end,
-    })
-    api.nvim_create_autocmd('InsertLeave', {
-        group = diag_group,
-        callback = function() vim.diagnostic.config({ virtual_text = virtual_text }) end,
-    })
+    -- 默认插入模式也显示诊断；只有显式要求时才临时隐藏
+    if vim.g.vimore_hide_diagnostics_in_insert == true then
+        local virtual_text = vim.diagnostic.config().virtual_text
+        local diag_group = api.nvim_create_augroup('VimoreDiagInsert', { clear = true })
+        api.nvim_create_autocmd('InsertEnter', {
+            group = diag_group,
+            callback = function() vim.diagnostic.config({ virtual_text = false }) end,
+        })
+        api.nvim_create_autocmd('InsertLeave', {
+            group = diag_group,
+            callback = function() vim.diagnostic.config({ virtual_text = virtual_text }) end,
+        })
+    end
 end
 
 setup()

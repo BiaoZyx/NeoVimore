@@ -87,6 +87,8 @@ vim.g.vimore_strip_whitespace = true
 vim.g.vimore_show_extra_whitespace = true
 vim.g.vimore_menu_timeout = 3000
 vim.g.vimore_auto_treesitter = true -- false disables auto Treesitter
+vim.g.vimore_completion_all_keys = true -- false = only trigger on . ' " etc.
+vim.g.vimore_hide_diagnostics_in_insert = false -- true hides diagnostics in Insert
 ```
 
 Treesitter highlighting is optional: run `:lua vim.treesitter.start()` if your

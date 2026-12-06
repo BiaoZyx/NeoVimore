@@ -234,6 +234,8 @@ NeoVimore/
 - `gd` Go to definition / `gD` Go to declaration / `K` Hover docs
 - `gr` 查找引用 / `gi` 跳转实现 / `<C-k>` Signature help
 - 附加后自动开启 `vim.lsp.completion`（输入时弹补全），补全列表用 `fuzzy` 匹配
+- 补全默认在输入字母时也弹出；诊断在插入模式也保持可见
+- Pyright 开启参数名/变量类型/返回类型 inlay hints（`<Leader>li` 切换）
 - `<C-x><C-o>` 手动弹出补全；`<Tab>` / `<S-Tab>` 翻候选，Snippet 占位符也用它跳
 - 光标停在某符号上时，同文件引用会高亮（LspReference* 配色已内置）
 - Inlay Hints 默认开启（插入模式临时隐藏），`<Leader>li` 切换；Code Lens 用 `<Leader>lr` 运行
@@ -388,6 +390,8 @@ vim.g.vimore_show_extra_whitespace = false
 -- Leader 菜单无操作自动收起的时间，单位毫秒（默认 3000）
 vim.g.vimore_menu_timeout = 5000
 vim.g.vimore_auto_treesitter = true -- false 可关闭自动 Treesitter 高亮
+vim.g.vimore_completion_all_keys = true -- false = 只在 . ' " 等触发符处补全
+vim.g.vimore_hide_diagnostics_in_insert = false -- true = 插入模式隐藏诊断虚拟文本
 ```
 
 注释符也可以在 `init.lua` 里覆盖：
