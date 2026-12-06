@@ -40,7 +40,7 @@ Manual: `git clone ... ~/.config/nvim`. Run `:checkhealth vimore` afterwards.
 | `F2` | Toggle paste mode |
 | `F3` / `F4` | File explorer / vertical file explorer |
 | `F5` / `F6` | Run / debug current file in terminal |
-| `F7` | Toggle line wrap (current buffer) |
+| `F7` | Toggle line wrap (documents never show the `↪` break marker) |
 | `F8` / `F10` | Async code check / format |
 | `F9` | Basic indent (`gg=G`) |
 

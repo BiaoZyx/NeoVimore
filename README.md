@@ -304,8 +304,8 @@ which clangd pyright-langserver gopls lua-language-server
 - `SPC c e`：编辑 `$MYVIMRC`
 - 文件在外部被修改时自动 `checktime`
 - 打开文件恢复上次光标位置
-- 文档类文件（Markdown / text / org / gitcommit 等）自动软换行，其他文件不折行
-- `F7` 手动切换当前 buffer 的 wrap（之后该 buffer 不再被自动规则覆盖）
+- 文档类文件（Markdown / text / org / gitcommit 等）自动软换行，且不显示开头折行提示符 `↪`；其他文件不折行
+- `F7` 手动切换当前 buffer 的 wrap（之后不再被自动规则覆盖）；文档语言手动开启 wrap 也保持无提示符
 
 ---
 
@@ -324,7 +324,7 @@ which clangd pyright-langserver gopls lua-language-server
 | `F2` | 粘贴模式开关 |
 | `F3` / `F4` | 文件浏览器 / 垂直文件浏览器 |
 | `F5` / `F6` | 运行 / 调试 |
-| `F7` | 切换 wrap |
+| `F7` | 切换 wrap（文档语言不显示 `↪`） |
 | `F8` / `F9` / `F10` | 检查 / 基础缩进 / 自动格式化 |
 
 ### 终端模式
