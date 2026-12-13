@@ -88,6 +88,7 @@ vim.g.vimore_show_extra_whitespace = true
 vim.g.vimore_menu_timeout = 3000
 vim.g.vimore_auto_treesitter = true -- false disables auto Treesitter
 vim.g.vimore_use_fzf = true -- false uses the built-in fuzzy finder
+vim.g.vimore_clangd_full = false -- true enables clang-tidy / background index / IWYU
 vim.g.vimore_completion_all_keys = true -- false = only trigger on . ' " etc.
 vim.g.vimore_hide_diagnostics_in_insert = false -- true hides diagnostics in Insert
 ```

@@ -21,7 +21,12 @@ end
 local servers = {
     -- ===== C / C++ =====
     clangd = {
-        cmd = { 'clangd', '--background-index', '--clang-tidy', '--header-insertion=iwyu' },
+        -- 默认轻量模式：不做全项目后台索引 / clang-tidy / IWYU，
+        -- 大项目里这几项会明显拖慢首次诊断并制造大量噪声。
+        -- 需要完整分析时设 vim.g.vimore_clangd_full = true。
+        cmd = vim.g.vimore_clangd_full == true
+                and { 'clangd', '--background-index', '--clang-tidy', '--header-insertion=iwyu' }
+            or { 'clangd' },
         filetypes = { 'c', 'cpp', 'objc', 'objcpp' },
         root_markers = { 'compile_commands.json', 'compile_flags.txt', '.clangd', '.git' },
     },
