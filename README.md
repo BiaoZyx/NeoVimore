@@ -406,6 +406,14 @@ vim.g.comment_map = vim.tbl_extend('force', vim.g.comment_map or {}, {
 
 ## 常见问题
 
+**某些含正则的文件报 `Invalid node type "<"`**
+
+发行版自带 nvim-treesitter 的 `queries/regex/highlights.scm` 比内置 regex
+parser 新，会引用不存在的 `<` 节点。配置自带一份兼容的
+`queries/regex/highlights.scm`（放在用户 config 最前，优先于系统文件），
+正常安装即可解决。
+
+
 **打开某些 sh 文件高亮报错**
 
 发行版自带的旧 nvim-treesitter（master）与 Neovim 0.12 不兼容。按

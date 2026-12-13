@@ -110,7 +110,7 @@ case "$MODE" in
         mkdir -p "$HOME/.config" "$CONFIG"
         cp "$ROOT/init.lua" "$ROOT/VimMaze.vim" "$ROOT/README.md" \
            "$ROOT/README.en.md" "$CONFIG/"
-        cp -R "$ROOT/lua" "$ROOT/colors" "$ROOT/tutor" "$ROOT/tests" "$CONFIG/"
+        cp -R "$ROOT/lua" "$ROOT/colors" "$ROOT/tutor" "$ROOT/tests" "$ROOT/queries" "$CONFIG/"
         [ ! -f "$ROOT/.stylua.toml" ] || cp "$ROOT/.stylua.toml" "$CONFIG/"
         [ ! -f "$ROOT/.luarc.json" ] || cp "$ROOT/.luarc.json" "$CONFIG/"
         write_user "$CONFIG" "$AUTHOR" "$EMAIL"
