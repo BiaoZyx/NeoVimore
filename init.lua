@@ -58,6 +58,7 @@ require('vimore.completion') -- 补全
 require('vimore.folds') -- 代码折叠
 require('vimore.whitespace') -- 行尾空格显示与清理
 require('vimore.keymaps') -- 普通快捷键、F 键
+require('vimore.finder') -- SPC F 模糊文件查找（注册 on_key）
 require('vimore.runner') -- 运行、调试、格式化、检查
 require('vimore.netrw') -- 文件浏览器（netrw）
 require('vimore.header') -- 文件头自动生成

@@ -163,26 +163,45 @@ function M.delete_surround(char)
         vim.notify('vimore: No surrounding ' .. char .. ' found', vim.log.levels.WARN)
         return false
     end
-    local buf = 0
-    vim.api.nvim_buf_set_text(buf, 0, cl, 0, cl + 1, {})
-    vim.api.nvim_buf_set_text(buf, 0, op, 0, op + 1, {})
+    local buf, row = 0, vim.api.nvim_win_get_cursor(0)[1] - 1
+    local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
+    local cl_end = math.min(cl + 1, #line)
+    local op_end = math.min(op + 1, #line)
+    -- 先删右边的，再删左边的，避免列号前移
+    vim.api.nvim_buf_set_text(buf, row, cl, row, cl_end, {})
+    line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
+    vim.api.nvim_buf_set_text(buf, row, op, row, math.min(op_end, #line), {})
     return true
 end
 
 -- 把当前包裹符号换成另一种，保留内容
 function M.change_surround(new_char)
-    -- 自动找最近的一对
+    local close_new = pair_map[new_char]
+    if not close_new then return false end
+    local buf, row = 0, vim.api.nvim_win_get_cursor(0)[1] - 1
+    local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
+    -- 选离光标最近的一对（最内层），而不是按固定顺序挑外层括号
+    local best_op, best_cl, best_ch
     for _, ch in ipairs({ '(', '[', '{', '"', "'", '<' }) do
         local op, cl = find_surround(ch)
-        if op then
-            local close_new = pair_map[new_char]
-            if not close_new then return false end
-            vim.api.nvim_buf_set_text(0, 0, cl, 0, cl + 1, {})
-            vim.api.nvim_buf_set_text(0, 0, op, 0, op + 1, {})
-            vim.api.nvim_buf_set_text(0, 0, cl - 1, 0, cl - 1, { close_new })
-            vim.api.nvim_buf_set_text(0, 0, op, 0, op, { new_char })
-            return true
+        if op and line:sub(cl + 1, cl + 1) == pair_map[ch] and line:sub(op + 1, op + 1) == ch then
+            if not best_op or op > best_op then
+                best_op, best_cl, best_ch = op, cl, ch
+            end
         end
+    end
+    if best_op then
+        local op, cl = best_op, best_cl
+        -- 先删右边的，再删左边的；插入位置按删除后的列计算
+        vim.api.nvim_buf_set_text(buf, row, cl, row, math.min(cl + 1, #line), {})
+        line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
+        vim.api.nvim_buf_set_text(buf, row, op, row, math.min(op + 1, #line), {})
+        line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
+        local close_pos = math.max(0, math.min(cl - 1, #line))
+        vim.api.nvim_buf_set_text(buf, row, close_pos, row, close_pos, { close_new })
+        local open_pos = math.max(0, math.min(op, #line))
+        vim.api.nvim_buf_set_text(buf, row, open_pos, row, open_pos, { new_char })
+        return true
     end
     vim.notify('vimore: No surrounding pair found', vim.log.levels.WARN)
     return false

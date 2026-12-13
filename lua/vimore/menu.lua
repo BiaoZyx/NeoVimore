@@ -96,18 +96,6 @@ end
 
 local function open_health() vim.cmd('checkhealth vimore') end
 
-local function find_file()
-    local files = vim.fn.glob('**/*', true, true)
-    if vim.ui and vim.ui.select and #files > 0 then
-        vim.ui.select(files, { prompt = 'Open file' }, function(choice)
-            if choice then vim.cmd.edit(vim.fn.fnameescape(choice)) end
-        end)
-        return
-    end
-    -- 没有结果或 ui.select 不可用时回退到 netrw
-    vim.cmd.Explore()
-end
-
 -- 快捷键总览：把全局映射按模式整理到一个临时 buffer 里
 local function show_keys()
     local mode_names = {
@@ -339,7 +327,7 @@ local menu = {
         I = { 'Generate .clangd for C/C++', function() require('vimore.lsp').setup_clangd() end },
     },
     ['?'] = { 'Open tutorial', open_tutor },
-    F = { 'Find file', find_file },
+    F = { 'Find file (fuzzy)', function() require('vimore.finder').find_files() end },
 }
 
 -- ---------- 渲染 ----------
