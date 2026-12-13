@@ -57,7 +57,7 @@ E/W/I/H diagnostic signs with virtual text hidden while typing,
 diagnostic counts in the statusline, fuzzy completion, LSP snippets via
 `vim.snippet`, and blue operators (including C pointers `*`).
 
-Menu: `SPC w` Write, `SPC c` Maintain (check / keymaps / Treesitter toggle / reload / tutorial /
+Menu: `SPC w` Write, `SPC c` Maintain (`SPC l I` generates `.clangd` for C/C++) (check / keymaps / Treesitter toggle / reload / tutorial /
 checkhealth), `SPC b` Brackets, `SPC s` Sort / clean, `SPC t` Window,
 `SPC z` View, `SPC g` Git, `SPC l` LSP, `SPC /` toggle comment, `SPC ?` tutorial, `SPC F` find file (falls back to netrw).
 

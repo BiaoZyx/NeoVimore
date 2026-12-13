@@ -147,7 +147,7 @@ NeoVimore/
 | `SPC /` | 注释 / 取消注释（可视模式整块） |
 | `SPC b d <Brackets>` / `SPC b c <Brackets>` / `SPC b a <Brackets>` | 只删包裹符号 / 换包裹符号 / 给选区加括号 |
 | `SPC t` | 终端、标签页、File explorer |
-| `SPC l` | LSP 操作 |
+| `SPC l` | LSP 操作（`SPC l I` 为 C/C++ 项目生成 `.clangd`） |
 | `SPC F` | 轻量文件搜索（无结果时回退到 netrw） |
 | `SPC z` | 折叠 |
 | `SPC s` | 排序、去重、删空行 |
@@ -388,7 +388,7 @@ vim.g.vimore_strip_whitespace = false
 vim.g.vimore_show_extra_whitespace = false
 
 -- Leader 菜单无操作自动收起的时间，单位毫秒（默认 3000）
-vim.g.vimore_menu_timeout = 5000
+vim.g.vimore_menu_timeout = 5000 -- 仅影响可视模式菜单（普通模式菜单一直停留）
 vim.g.vimore_auto_treesitter = true -- false 可关闭自动 Treesitter 高亮
 vim.g.vimore_completion_all_keys = true -- false = 只在 . ' " 等触发符处补全
 vim.g.vimore_hide_diagnostics_in_insert = false -- true = 插入模式隐藏诊断虚拟文本

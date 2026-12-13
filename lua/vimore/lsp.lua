@@ -537,6 +537,56 @@ local function setup()
     end
 end
 
+-- 为 C/C++ 项目生成一份 .clangd：显式列出项目根目录和常见 include 目录，
+-- 并让 clangd 忽略机器上失效的 compile_commands.json。
+-- 探测后需要确认才写文件，避免改动用户项目。
+function M.setup_clangd()
+    local root = vim.fs.root(0, { '.git', 'compile_commands.json', 'Makefile', 'CMakeLists.txt' })
+    if not root then
+        vim.notify('vimore: 找不到项目根目录', vim.log.levels.WARN)
+        return false
+    end
+
+    local dirs = {}
+    local function add_dir(p)
+        if vim.fn.isdirectory(p) == 1 and not vim.tbl_contains(dirs, p) then table.insert(dirs, p) end
+    end
+    add_dir(root)
+    for _, name in ipairs({ 'include', 'src', 'lib', 'libs', 'third_party', 'extern' }) do
+        add_dir(root .. '/' .. name)
+    end
+    for _, sub in ipairs(vim.fn.glob(root .. '/*', true, true)) do
+        if vim.fn.isdirectory(sub) == 1 then
+            add_dir(sub)
+            add_dir(sub .. '/include')
+        end
+    end
+
+    local lines = {
+        'CompileFlags:',
+        '  CompilationDatabase: none',
+        '  Add:',
+        '    - -std=c23',
+    }
+    for _, dir in ipairs(dirs) do
+        table.insert(lines, '    - -I' .. dir)
+    end
+    table.insert(lines, '')
+    local content = table.concat(lines, '\n')
+
+    local path = root .. '/.clangd'
+    local question = vim.fn.filereadable(path) == 1 and ('Overwrite ' .. path .. '?') or ('Write ' .. path .. '?')
+    if vim.fn.confirm(question, '&Yes\n&No') ~= 1 then
+        vim.notify('vimore: 已取消', vim.log.levels.INFO)
+        return false
+    end
+    local f = assert(io.open(path, 'w'))
+    f:write(content)
+    f:close()
+    vim.notify('vimore: wrote ' .. path, vim.log.levels.INFO)
+    return true
+end
+
 setup()
 
 M.servers = servers

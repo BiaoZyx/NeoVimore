@@ -336,6 +336,7 @@ local menu = {
         S = { 'Workspace symbols', with_lsp(vim.lsp.buf.workspace_symbol) },
         i = { 'Signature help', with_lsp(vim.lsp.buf.signature_help) },
         t = { 'Type definition', with_lsp(vim.lsp.buf.type_definition) },
+        I = { 'Generate .clangd for C/C++', function() require('vimore.lsp').setup_clangd() end },
     },
     ['?'] = { 'Open tutorial', open_tutor },
     F = { 'Find file', find_file },
@@ -441,10 +442,13 @@ local function render()
     -- 不用 redraw!，避免可视模式的选区被清掉
     vim.cmd('redraw')
 
-    local gen = state.gen
-    vim.defer_fn(function()
-        if state.active and state.gen == gen then close_menu() end
-    end, vim.g.vimore_menu_timeout or 3000)
+    -- 普通模式菜单一直停留，方便慢慢看；只有可视模式用超时自动关闭
+    if state.from_visual then
+        local gen = state.gen
+        vim.defer_fn(function()
+            if state.active and state.gen == gen then close_menu() end
+        end, vim.g.vimore_menu_timeout or 3000)
+    end
 end
 
 local function run_menu_item(item)
