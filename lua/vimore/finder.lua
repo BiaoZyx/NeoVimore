@@ -33,10 +33,12 @@ local function collect()
             if ok and vim.v.shell_error == 0 and #out > 0 then return out end
         end
     end
+    -- 不在 git 仓库时只列当前目录：家目录里递归 glob 会扫十万文件，
+    -- 慢到几十秒；要找项目里的文件请先 :cd 到项目根。
     local files = {}
-    for _, f in ipairs(fn.glob('**/*', true, true)) do
-        if fn.isdirectory(f) == 0 and not f:match('/.git/') and not f:match('/node_modules/') then
-            table.insert(files, f)
+    for _, f in ipairs(fn.glob('*', true, true)) do
+        if not f:match('/.git$') and not f:match('/node_modules$') then
+            table.insert(files, fn.isdirectory(f) == 1 and (f .. '/') or f)
         end
     end
     table.sort(files)

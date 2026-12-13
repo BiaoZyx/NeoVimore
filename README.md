@@ -124,6 +124,10 @@ NeoVimore/
 
 ## 主要特性
 
+`SPC F` 在 git 仓库里用 `git ls-files`；不在仓库里只列当前目录，
+避免在家目录递归扫描。要找项目深层文件，请先 `:cd` 到项目根。
+
+
 ### Leader 菜单
 
 单独按一下 `<Space>` 立即弹出 which-key 风格浮动菜单：
