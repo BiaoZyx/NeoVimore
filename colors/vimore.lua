@@ -111,9 +111,11 @@ set({
     Visual = { bg = bg3 },
     VisualNOS = { bg = bg2 },
 
-    Search = { fg = bg0, bg = yellow },
-    IncSearch = { fg = bg0, bg = yellow, bold = true },
-    CurSearch = { fg = bg0, bg = yellow, bold = true },
+    -- 搜索与复制反馈不用黄底，避免输入/搜索失败时底部一闪而过的黄块
+    Search = { fg = bg0, bg = blue },
+    IncSearch = { fg = bg0, bg = cyan, bold = true },
+    CurSearch = { fg = bg0, bg = purple, bold = true },
+    VimoreYank = { bg = bg4 },
     MatchParen = { fg = cyan, bold = true, underline = true },
 
     Pmenu = { fg = fg0, bg = bg2 },

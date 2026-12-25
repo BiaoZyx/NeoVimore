@@ -38,7 +38,7 @@ vim.api.nvim_create_autocmd('BufReadPost', {
 -- 复制时短暂高亮，确认 yank 到了哪里（Neovim 内置，无需插件）
 vim.api.nvim_create_autocmd('TextYankPost', {
     group = group,
-    callback = function() vim.hl.on_yank({ higroup = 'IncSearch', timeout = 150 }) end,
+    callback = function() vim.hl.on_yank({ higroup = 'VimoreYank', timeout = 150 }) end,
 })
 
 -- 终端窗口不显示行号、符号列和光标行，给 shell 更多空间

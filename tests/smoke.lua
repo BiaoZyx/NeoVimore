@@ -224,6 +224,11 @@ local function main()
     check(diag.signs.text[vim.diagnostic.severity.WARN] == 'W', '诊断标记应保留 E/W/I/H 文本')
     local vt_hl = vim.api.nvim_get_hl(0, { name = 'DiagnosticVirtualTextWarn' })
     check(vt_hl.bg == nil and vt_hl.ctermbg == nil, '诊断虚拟文本不应有背景块')
+    -- 配色里不应有黄底高亮组（输入/搜索/复制时会闪烁）
+    for name, hl in pairs(vim.api.nvim_get_hl(0, {})) do
+        check(hl.bg ~= 0xd6bc84, '不应有黄底高亮组: ' .. name)
+    end
+    check(vim.api.nvim_get_hl(0, { name = 'VimoreYank' }).bg ~= nil, '复制反馈高亮应存在')
 
     -- SPC F 文件列表必须递归（且排除隐藏目录）
     local old_cwd = vim.fn.getcwd()
