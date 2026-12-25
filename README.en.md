@@ -53,10 +53,9 @@ Go uses tabs displayed at 4, Makefile tabs at 8; 6 is not a base width.
 | `]d` / `[d` | Next / previous diagnostic |
 
 LSP extras: document highlight under cursor, inlay hints hidden in Insert mode,
-E/W/I/H diagnostic signs with diagnostic counts in the statusline (inline virtual
-text is off by default to avoid flicker; `SPC l e` shows details), fuzzy
-completion, LSP snippets via `vim.snippet`, and blue operators (including C
-pointers `*`).
+E/W/I/H diagnostic signs with virtual text hidden while typing,
+diagnostic counts in the statusline, fuzzy completion, LSP snippets via
+`vim.snippet`, and blue operators (including C pointers `*`).
 
 `SPC F` scans recursively with `rg --files` (excluding hidden/cache directories),
 falling back to `git ls-files` / bounded `find`, and opens an embedded fzf window.
@@ -93,8 +92,6 @@ vim.g.vimore_menu_timeout = 3000
 vim.g.vimore_auto_treesitter = true -- false disables auto Treesitter
 vim.g.vimore_use_fzf = true -- false uses the built-in fuzzy finder
 vim.g.vimore_finder_max_depth = 0 -- >0 caps SPC F recursion depth (0 = unlimited)
-vim.g.vimore_diagnostic_virtual_text = false -- true shows current-line inline diagnostics
-vim.g.vimore_clangd_full = false -- true enables clang-tidy / background index / IWYU
 vim.g.vimore_completion_all_keys = true -- false = only trigger on . ' " etc.
 vim.g.vimore_hide_diagnostics_in_insert = false -- true hides diagnostics in Insert
 ```

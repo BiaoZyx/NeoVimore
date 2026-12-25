@@ -313,11 +313,10 @@ set({
     DiagnosticInfo = { fg = blue },
     DiagnosticHint = { fg = cyan },
 
-    -- 行尾诊断文字透明底色，避免出现一块块刺眼的高亮背景
-    DiagnosticVirtualTextError = { fg = red },
-    DiagnosticVirtualTextWarn = { fg = yellow },
-    DiagnosticVirtualTextInfo = { fg = blue },
-    DiagnosticVirtualTextHint = { fg = cyan },
+    DiagnosticVirtualTextError = { fg = red, bg = bg1 },
+    DiagnosticVirtualTextWarn = { fg = yellow, bg = bg1 },
+    DiagnosticVirtualTextInfo = { fg = blue, bg = bg1 },
+    DiagnosticVirtualTextHint = { fg = cyan, bg = bg1 },
 
     DiagnosticUnderlineError = { undercurl = true, sp = red },
     DiagnosticUnderlineWarn = { undercurl = true, sp = yellow },
