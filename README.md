@@ -124,8 +124,9 @@ NeoVimore/
 
 ## 主要特性
 
-`SPC F` 在 git 仓库里用 `git ls-files`；不在仓库里只列当前目录，
-避免在家目录递归扫描。要找项目深层文件，请先 `:cd` 到项目根。
+`SPC F` 用 `rg --files` 递归枚举文件（自动排除隐藏目录与构建缓存，
+没有 `rg` 时退回 `git ls-files` / 限深度 `find`），内嵌 fzf 直接过滤。
+在家目录也能快速递归查找；需要限制深度可设 `vim.g.vimore_finder_max_depth`。
 
 
 ### Leader 菜单
@@ -238,12 +239,14 @@ NeoVimore/
 - `gd` Go to definition / `gD` Go to declaration / `K` Hover docs
 - `gr` 查找引用 / `gi` 跳转实现 / `<C-k>` Signature help
 - 附加后自动开启 `vim.lsp.completion`（输入时弹补全），补全列表用 `fuzzy` 匹配
-- 补全默认在输入字母时也弹出；诊断在插入模式也保持可见
+- 补全默认在输入字母时也弹出；诊断默认只在插入模式也保持左侧标记可见
 - Pyright 开启参数名/变量类型/返回类型 inlay hints（`<Leader>li` 切换）
 - `<C-x><C-o>` 手动弹出补全；`<Tab>` / `<S-Tab>` 翻候选，Snippet 占位符也用它跳
 - 光标停在某符号上时，同文件引用会高亮（LspReference* 配色已内置）
 - Inlay Hints 默认开启（插入模式临时隐藏），`<Leader>li` 切换；Code Lens 用 `<Leader>lr` 运行
-- 诊断带 `E/W/I/H` 标记，状态栏显示 `E:n W:n`；`]d` / `[d` 跳下一个 / 上一个
+- 诊断带 `E/W/I/H` 标记，状态栏显示 `E:n W:n`；`]d` / `[d` 跳下一个 / 上一个。
+  行尾诊断文字默认关闭（避免 LSP 刷新时黄色文字闪烁），用 `SPC l e` 查看当前行详情；
+  需要行尾文字时设 `vim.g.vimore_diagnostic_virtual_text = true`（仅当前行）
 - Treesitter 高亮按 FileType 自动启动（内置 API，不依赖插件）；颜色由 colors/vimore.lua 的标准 @group 决定，没装 parser 的语言退回 Vim 正则高亮
 - 运算符用哑光橙，关键字紫、字符串绿、类型/数字黄；C / C++ 指针 `*` 单独蓝色（不误伤 `a * b`）
 
@@ -395,6 +398,8 @@ vim.g.vimore_show_extra_whitespace = false
 vim.g.vimore_menu_timeout = 5000 -- 仅影响可视模式菜单（普通模式菜单一直停留）
 vim.g.vimore_auto_treesitter = true -- false 可关闭自动 Treesitter 高亮
 vim.g.vimore_use_fzf = true -- false = 用内置模糊查找而非 fzf
+vim.g.vimore_finder_max_depth = 0 -- >0 限制 SPC F 递归深度（0 = 不限）
+vim.g.vimore_diagnostic_virtual_text = false -- true = 当前行显示行尾诊断文字
 vim.g.vimore_clangd_full = false -- true = 开 clang-tidy / 后台索引 / IWYU
 vim.g.vimore_completion_all_keys = true -- false = 只在 . ' " 等触发符处补全
 vim.g.vimore_hide_diagnostics_in_insert = false -- true = 插入模式隐藏诊断虚拟文本

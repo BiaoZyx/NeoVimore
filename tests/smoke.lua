@@ -218,6 +218,28 @@ local function main()
     vim.cmd('enew!')
     vim.fn.delete(dir, 'rf')
 
+    -- LSP 诊断默认不显示行尾虚拟文本（避免闪烁），保留 E/W/I/H 标记
+    local diag = vim.diagnostic.config()
+    check(diag.virtual_text == false, '行尾诊断文字默认应关闭')
+    check(diag.signs.text[vim.diagnostic.severity.WARN] == 'W', '诊断标记应保留 E/W/I/H 文本')
+    local vt_hl = vim.api.nvim_get_hl(0, { name = 'DiagnosticVirtualTextWarn' })
+    check(vt_hl.bg == nil and vt_hl.ctermbg == nil, '诊断虚拟文本不应有背景块')
+
+    -- SPC F 文件列表必须递归（且排除隐藏目录）
+    local old_cwd = vim.fn.getcwd()
+    local root = vim.fn.tempname()
+    vim.fn.mkdir(root .. '/sub/deep', 'p')
+    vim.fn.mkdir(root .. '/.hidden', 'p')
+    vim.fn.writefile({ 'x' }, root .. '/sub/deep/nested.txt')
+    vim.fn.writefile({ 'x' }, root .. '/.hidden/secret.txt')
+    vim.cmd('enew!')
+    vim.cmd('cd ' .. vim.fn.fnameescape(root))
+    local files = require('vimore.finder').collect()
+    check(vim.tbl_contains(files, 'sub/deep/nested.txt'), 'SPC F 应递归列出深层文件')
+    check(not vim.tbl_contains(files, '.hidden/secret.txt'), 'SPC F 应跳过隐藏目录')
+    vim.cmd('cd ' .. vim.fn.fnameescape(old_cwd))
+    vim.fn.delete(root, 'rf')
+
     -- 启动期间不应该有错误消息
     local messages = vim.api.nvim_exec2('messages', { output = true }).output
     check(not messages:find('Error detected', 1, true), '启动出现错误:\n' .. messages)

@@ -510,6 +510,23 @@ local function setup()
         callback = function() vim.lsp.codelens.enable(true, { bufnr = 0 }) end,
     })
 
+    -- 行尾诊断文字会随 LSP 发布诊断反复刷新，闪烁且常常截断看不清；
+    -- 默认只保留左侧 E/W/I/H 标记、下划线与状态栏计数，详情用 SPC l e 查看。
+    -- 需要行尾文字时设 vim.g.vimore_diagnostic_virtual_text = true（只显示当前行）。
+    local virtual_text = false
+    if vim.g.vimore_diagnostic_virtual_text == true then
+        virtual_text = {
+            current_line = true,
+            prefix = '■',
+            spacing = 2,
+            format = function(d)
+                local msg = (d.message or ''):gsub('%s+', ' ')
+                if #msg > 80 then msg = msg:sub(1, 77) .. '...' end
+                return string.format('%s: %s', vim.diagnostic.severity[d.severity]:sub(1, 1), msg)
+            end,
+        }
+    end
+
     vim.diagnostic.config({
         signs = {
             text = {
@@ -519,17 +536,15 @@ local function setup()
                 [vim.diagnostic.severity.HINT] = 'H',
             },
         },
-        virtual_text = { prefix = '■', spacing = 2 },
-        signs = true,
+        virtual_text = virtual_text,
         underline = true,
         update_in_insert = false,
         severity_sort = true,
         float = { border = 'rounded', source = true },
     })
 
-    -- 默认插入模式也显示诊断；只有显式要求时才临时隐藏
+    -- 显式要求时插入模式隐藏行尾诊断
     if vim.g.vimore_hide_diagnostics_in_insert == true then
-        local virtual_text = vim.diagnostic.config().virtual_text
         local diag_group = api.nvim_create_augroup('VimoreDiagInsert', { clear = true })
         api.nvim_create_autocmd('InsertEnter', {
             group = diag_group,

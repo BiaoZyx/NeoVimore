@@ -2,6 +2,8 @@
 -- SPC F 文件查找
 -- 优先用 fzf（内嵌终端，输入/高亮/速度都最好）；
 -- 没装 fzf 或显式关闭时退回内置模糊查找。
+-- 文件列表用 rg --files 递归枚举（排除隐藏目录与构建缓存），
+-- 没有 rg 时依次退回 git ls-files、有上限的 find。
 -- ============================================================
 local M = {}
 
@@ -9,10 +11,22 @@ local api = vim.api
 local fn = vim.fn
 local ns = api.nvim_create_namespace('vimore.finder')
 
+local SKIP_DIRS = {
+    '.git',
+    'node_modules',
+    '.cache',
+    'target',
+    'dist',
+    'build',
+    '__pycache__',
+    '.venv',
+}
+
 local state = {
     active = false,
     win = nil,
     buf = nil,
+    root = nil,
     files = {},
     matches = {},
     query = '',
@@ -25,33 +39,92 @@ local function close()
     state.win, state.buf = nil, nil
 end
 
+local function open_file(file)
+    if not file or file == '' then return end
+    local path = file
+    if path:sub(1, 1) ~= '/' and state.root then path = state.root .. '/' .. path end
+    pcall(vim.cmd.edit, fn.fnameescape(path))
+end
+
 local function collect()
-    if fn.executable('git') == 1 then
-        local root = vim.fs.root(0, { '.git' })
-        if root then
-            local ok, out = pcall(fn.systemlist, { 'git', '-C', root, 'ls-files' })
-            if ok and vim.v.shell_error == 0 and #out > 0 then return out end
+    local root = vim.fs.root(0, { '.git' }) or fn.getcwd()
+    local max_depth = vim.g.vimore_finder_max_depth
+    local limit = 20000
+
+    -- rg --files 比递归 glob 快两个数量级；-g '!.*' 排除 .cache/.local
+    -- 等海量隐藏目录（在家目录里这是慢与快的分界线）。
+    if fn.executable('rg') == 1 then
+        local args = { 'rg', '--files', '--no-messages' }
+        if type(max_depth) == 'number' and max_depth > 0 then
+            table.insert(args, '--max-depth')
+            table.insert(args, tostring(max_depth))
+        end
+        table.insert(args, '-g')
+        table.insert(args, '!.*')
+        for _, dir in ipairs(SKIP_DIRS) do
+            table.insert(args, '-g')
+            table.insert(args, '!**/' .. dir .. '/**')
+        end
+        table.insert(args, root)
+
+        local ok, out = pcall(fn.systemlist, args)
+        if ok and vim.v.shell_error == 0 then
+            local prefix = root .. '/'
+            local files = {}
+            for _, f in ipairs(out) do
+                if #files >= limit then break end
+                local rel = f:gsub('^' .. vim.pesc(prefix), '')
+                if rel ~= '' then table.insert(files, rel) end
+            end
+            if #files > 0 then return files, root end
         end
     end
-    -- 不在 git 仓库时只列当前目录：家目录里递归 glob 会扫十万文件，
-    -- 慢到几十秒；要找项目里的文件请先 :cd 到项目根。
+
+    if fn.executable('git') == 1 and vim.fs.root(0, { '.git' }) then
+        local ok, out = pcall(fn.systemlist, { 'git', '-C', root, 'ls-files' })
+        if ok and vim.v.shell_error == 0 and #out > 0 then return out, root end
+    end
+
+    -- 最后兜底：find 限深度并剪掉重型目录，避免在家目录里失控
     local files = {}
-    for _, f in ipairs(fn.glob('*', true, true)) do
-        if not f:match('/.git$') and not f:match('/node_modules$') then
-            table.insert(files, fn.isdirectory(f) == 1 and (f .. '/') or f)
+    if fn.executable('find') == 1 then
+        local args = { 'find', root, '-maxdepth', tostring(type(max_depth) == 'number' and max_depth or 6), '(' }
+        for i, dir in ipairs(SKIP_DIRS) do
+            if i > 1 then table.insert(args, '-o') end
+            table.insert(args, '-name')
+            table.insert(args, dir)
+        end
+        table.insert(args, ')')
+        table.insert(args, '-prune')
+        table.insert(args, '-o')
+        table.insert(args, '-type')
+        table.insert(args, 'f')
+        table.insert(args, '-print')
+        local ok, out = pcall(fn.systemlist, args)
+        if ok and vim.v.shell_error == 0 then
+            local prefix = root .. '/'
+            for _, f in ipairs(out) do
+                if #files >= limit then break end
+                local rel = f:gsub('^' .. vim.pesc(prefix), '')
+                if rel ~= '' then table.insert(files, rel) end
+            end
         end
     end
     table.sort(files)
-    return files
+    return files, root
 end
 
 local function use_fzf() return fn.executable('fzf') == 1 and vim.g.vimore_use_fzf ~= false end
 
 local function fzf()
-    local files = collect()
+    local files, root = collect()
+    state.root = root
     local input, output = fn.tempname(), fn.tempname()
     fn.writefile(files, input)
-    local cmd = 'fzf --reverse < ' .. fn.shellescape(input) .. ' > ' .. fn.shellescape(output)
+    local cmd = 'fzf --reverse --border=none --info=inline --prompt="> " < '
+        .. fn.shellescape(input)
+        .. ' > '
+        .. fn.shellescape(output)
 
     local buf = api.nvim_create_buf(false, true)
     vim.bo[buf].bufhidden = 'wipe'
@@ -80,7 +153,7 @@ local function fzf()
             local file = choices[1]
             vim.schedule(function()
                 cleanup()
-                if file and file ~= '' then pcall(vim.cmd.edit, fn.fnameescape(file)) end
+                open_file(file)
             end)
         end,
     })
@@ -142,7 +215,9 @@ local function draw()
 end
 
 local function builtin()
-    state.files = collect()
+    local files, root = collect()
+    state.root = root
+    state.files = files
     state.query = ''
     state.selected = 1
 
@@ -173,7 +248,7 @@ local function handle(key)
     elseif key == CR then
         local file = state.matches[state.selected]
         close()
-        if file then pcall(vim.cmd.edit, fn.fnameescape(file)) end
+        open_file(file)
     elseif key == BS or key == '\127' or key == '\8' then
         state.query = state.query:sub(1, -2)
         state.selected = 1
@@ -195,6 +270,8 @@ local function handle(key)
 end
 
 vim.on_key(function(key) return handle(key) end, ns)
+
+M.collect = collect
 
 function M.find_files()
     if state.active then
